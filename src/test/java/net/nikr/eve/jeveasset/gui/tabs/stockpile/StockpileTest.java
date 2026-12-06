@@ -147,7 +147,7 @@ public class StockpileTest extends TestUtil {
 		expectedSylramicFibers(eventList, 23);
 	}
 
-	@Test @Ignore
+	@Test
 	public void testSylramicFibersReactionFormula_Rxn_S24002() {
 		double multiplier = 1;
 		int typeID = 46208; //Sylramic Fibers Reaction Formula;
@@ -161,7 +161,7 @@ public class StockpileTest extends TestUtil {
 		expectedSylramicFibers(eventList, 23);
 	}
 
-	@Test @Ignore
+	@Test
 	public void testSylramicFibersReactionFormula_Rxn_S2M12001() {
 		double multiplier = 12001.0;
 		int typeID = 46208; //Sylramic Fibers Reaction Formula;
@@ -295,7 +295,7 @@ public class StockpileTest extends TestUtil {
 		expectedMaledictionBlueprint(eventList, 55, false);
 	}
 
-	@Test @Ignore
+	@Test
 	public void testMaledictionBlueprint_Mfg_SubCount() {
 		double multiplier = 1.0;
 		int typeID = 11187; //Malediction Blueprint;
