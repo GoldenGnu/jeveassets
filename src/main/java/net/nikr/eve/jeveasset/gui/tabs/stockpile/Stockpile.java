@@ -2328,14 +2328,14 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 				//Reaction Materials
 				for (IndustryMaterial material : blueprintSettings.getItem().getReactionMaterials()) {
 					double countTotal = getReactionQuantityTotal(blueprintSettings, material);
-					double countNeeded = getReactionQuantityNeeded(blueprintSettings, blueprintCount, blueprintCount.getCountNow(), false, material);
+					double countNeeded = getReactionQuantityNeeded(blueprintSettings, blueprintCount, blueprintCount.getCountNow(), 1.0, false, material);
 					updateCount(material.getTypeID(), countNeeded, countTotal, itemTypes);
 				}
 			} else {
 				 //Manufacturing Materials
 				for (IndustryMaterial material : blueprintSettings.getItem().getManufacturingMaterials()) {
 					double countTotal = getManufacturingQuantityTotal(blueprintSettings, material);
-					double countNeeded = getManufacturingQuantityNeeded(blueprintSettings, blueprintCount, blueprintCount.getCountNow(), false, material);
+					double countNeeded = getManufacturingQuantityNeeded(blueprintSettings, blueprintCount, blueprintCount.getCountNow(), 1.0, false, material);
 					updateCount(material.getTypeID(), countNeeded, countTotal, itemTypes);
 				}
 			}
@@ -2371,14 +2371,14 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 			return -1;
 		}
 
-		public static double getCountNeeded(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, StockpileItem updateItem) {
+		public static double getCountNeeded(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, double subMultiplier, StockpileItem updateItem) {
 			if (blueprintSettings.getItem().isFormula()) {
 				//Reaction Materials
 				for (IndustryMaterial material : blueprintSettings.getItem().getReactionMaterials()) {
 					if (material.getTypeID() != updateItem.getNeededTypeID()) {
 						continue;
 					}
-					return getReactionQuantityNeeded(blueprintSettings, blueprintCount, blueprintCountNow, true, material);
+					return getReactionQuantityNeeded(blueprintSettings, blueprintCount, blueprintCountNow, subMultiplier, true, material);
 				}
 			} else {
 				 //Manufacturing Materials
@@ -2386,7 +2386,7 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 					if (material.getTypeID() != updateItem.getNeededTypeID()) {
 						continue;
 					}
-					return getManufacturingQuantityNeeded(blueprintSettings, blueprintCount, blueprintCountNow, true, material);
+					return getManufacturingQuantityNeeded(blueprintSettings, blueprintCount, blueprintCountNow, subMultiplier, true, material);
 				}
 			}
 			return 1;
@@ -2402,13 +2402,13 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 			return blueprintSettings.getManufacturingQuantity(material, runs);
 		}
 
-		private static double getReactionQuantityNeeded(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, boolean unmodified, IndustryMaterial material) {
-			double runs = getNeededRuns(blueprintSettings, blueprintCount, blueprintCountNow, unmodified);
+		private static double getReactionQuantityNeeded(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, double subMultiplier, boolean unmodified, IndustryMaterial material) {
+			double runs = getNeededRuns(blueprintSettings, blueprintCount, blueprintCountNow, subMultiplier, unmodified);
 			return blueprintSettings.getReactionQuantity(material, runs);
 		}
 
-		private static double getManufacturingQuantityNeeded(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, boolean unmodified, IndustryMaterial material) {
-			double runs = getNeededRuns(blueprintSettings, blueprintCount, blueprintCountNow, unmodified);
+		private static double getManufacturingQuantityNeeded(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, double subMultiplier, boolean unmodified, IndustryMaterial material) {
+			double runs = getNeededRuns(blueprintSettings, blueprintCount, blueprintCountNow, subMultiplier, unmodified);
 			return blueprintSettings.getManufacturingQuantity(material, runs);
 		}
 
@@ -2417,10 +2417,10 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 			return getMinimumRuns(blueprintSettings, runs);
 		}
 
-		private static double getNeededRuns(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, boolean unmodified) {
+		private static double getNeededRuns(StockpileItemMaterial blueprintSettings, StockpileItem blueprintCount, long blueprintCountNow, double subMultiplier, boolean unmodified) {
 			double runs;
 			if (unmodified) {
-				runs = Math.abs(Math.min(blueprintCountNow - blueprintCount.getCountMinimumUnmodifiedMultipliedDouble(), 0.0));
+				runs = Math.abs(Math.min(blueprintCountNow - (blueprintCount.getCountMinimumUnmodifiedMultipliedDouble() * subMultiplier), 0.0));
 			} else {
 				runs = Math.abs(Math.min(blueprintCountNow - blueprintCount.getCountMinimumMultipliedDouble(), 0.0));
 			}
@@ -3082,11 +3082,12 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 				SubMultiplier stock = link.getSubpileStock();
 				StockpileItem item =  link.getStockpileItem();
 				MaterialLink materialLink = materialLinks.get(getMaterialLinkKey(item));
+				double subMultiplier = stock.getSubMultiplier();
 				double countNeeded;
 				if (materialLink != null) {
 					//This assume the countNow is set on the first item, which is it should™
 					final long blueprintCountNow = blueprintCountNows.getOrDefault(materialLink.getBlueprintCount().getNeededTypeID(), materialLink.getBlueprintCount().getCountNow());
-					countNeeded = UpdateMaterial.getCountNeeded(materialLink.getBlueprintSettings(), materialLink.getBlueprintCount(), blueprintCountNow, item);
+					countNeeded = UpdateMaterial.getCountNeeded(materialLink.getBlueprintSettings(), materialLink.getBlueprintCount(), blueprintCountNow, subMultiplier, item);
 					if (countNeeded > 0) { //All blueprintCountNow used
 						blueprintCountNows.put(materialLink.getBlueprintCount().getNeededTypeID(), 0L);
 					} else { //Updated blueprintCountNow
@@ -3094,9 +3095,9 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 						blueprintCountNows.put(materialLink.getBlueprintCount().getNeededTypeID(), blueprintCountNow - blueprintCountUsed);
 					}
 				} else {
-					countNeeded = item.getCountMinimum();
+					countNeeded = item.getCountMinimum() * subMultiplier;
 				}
-				countMinimum += multiplier.multiply(stock, item, getStockpile(), countNeeded);
+				countMinimum += multiplier.multiply(item, getStockpile(), countNeeded);
 			}
 			return Math.ceil(countMinimum);
 		}
@@ -3105,12 +3106,8 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		public double getCountMinimum() {
 			double countMinimum = calcCountMinimum(new Multiplier() {
 				@Override
-				public double multiply(SubMultiplier stock, StockpileItem item, Stockpile stockpile, double countNeeded) {
-					if (item.isIgnoreMultiplier() || stock == null) {
-						return countNeeded;
-					} else {
-						return countNeeded * stock.getSubMultiplier();
-					}
+				public double multiply(StockpileItem item, Stockpile stockpile, double countNeeded) {
+					return countNeeded;
 				}
 			});
 			return Math.ceil(countMinimum);
@@ -3120,11 +3117,9 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		public long getCountMinimumMultiplied() {
 			double countMinimum = calcCountMinimum(new Multiplier() {
 				@Override
-				public double multiply(SubMultiplier stock, StockpileItem item, Stockpile stockpile, double countNeeded) {
+				public double multiply(StockpileItem item, Stockpile stockpile, double countNeeded) {
 					if (item.isIgnoreMultiplier()) {
 						return countNeeded;
-					} else if (stock != null) {
-						return countNeeded * stock.getSubMultiplier() * getStockpile().getMultiplier();
 					} else {
 						return countNeeded * getStockpile().getMultiplier();
 					}
@@ -3134,7 +3129,7 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		}
 
 		private interface Multiplier {
-			public double multiply(SubMultiplier stock, StockpileItem item, Stockpile stockpile, double countNeeded);
+			public double multiply(StockpileItem item, Stockpile stockpile, double countNeeded);
 		}
 
 		private static class SubpileItemLink {
