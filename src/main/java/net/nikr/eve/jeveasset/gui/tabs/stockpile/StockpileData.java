@@ -723,7 +723,6 @@ public class StockpileData extends TableData {
 				addSubpileItem(topItems, topStockpile, subpileItem, stockpileItem, subpileStock, level, subpath, false);
 			}
 			addMaterial(topStockpile, currentStockpile, stockpileItemMaterial, subpileItemMaterial, topItems, subpileStock, level, path, stockpileItemMaterial.getMaterials());
-			
 		}
 	}
 
