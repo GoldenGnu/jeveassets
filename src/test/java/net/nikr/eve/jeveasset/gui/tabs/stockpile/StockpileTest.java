@@ -42,10 +42,8 @@ import net.nikr.eve.jeveasset.gui.tabs.stockpile.Stockpile.StockpileFilter.Stock
 import net.nikr.eve.jeveasset.gui.tabs.stockpile.Stockpile.StockpileItem;
 import net.nikr.eve.jeveasset.gui.tabs.stockpile.Stockpile.StockpileItemMaterial;
 import net.nikr.eve.jeveasset.gui.tabs.stockpile.Stockpile.StockpileTotal;
-import net.nikr.eve.jeveasset.gui.tabs.stockpile.Stockpile.SubpileStock;
 import net.nikr.eve.jeveasset.io.shared.ApiIdConverter;
 import static org.junit.Assert.*;
-import org.junit.Ignore;
 import org.junit.Test;
 
 
@@ -92,7 +90,7 @@ public class StockpileTest extends TestUtil {
 		assertEquals(0, item1.compareTo(item2), 0);
 	}
 
-	@Test 
+	@Test
 	public void testSylramicFibersReactionFormula_Rxn() {
 		double multiplier = 12001;
 		int typeID = 46208; //Sylramic Fibers Reaction Formula;
@@ -102,7 +100,7 @@ public class StockpileTest extends TestUtil {
 		ReactionRigs rigsReactions = ReactionRigs.NONE;
 		ReactionSecurity securityReactions = ReactionSecurity.NULLSEC;
 		EventList<StockpileItem> eventList = createRxn(multiplier, typeID, countMinimum, roundPerRuns, formulaRecursiveLevel, rigsReactions, securityReactions);
-		expectedSylramicFibers(eventList, 11);
+		expectedSylramicFibers(eventList, 11, false);
 	}
 
 	@Test
@@ -116,7 +114,7 @@ public class StockpileTest extends TestUtil {
 		ReactionRigs rigsReactions = ReactionRigs.NONE;
 		ReactionSecurity securityReactions = ReactionSecurity.NULLSEC;
 		EventList<StockpileItem> eventList = createRxnSubpile(multiplier, typeID, countMinimum, subpileCountMinimum, roundPerRuns, formulaRecursiveLevel, rigsReactions, securityReactions);
-		expectedSylramicFibers(eventList, 23);
+		expectedSylramicFibers(eventList, 23, false);
 	}
 
 	@Test
@@ -130,7 +128,7 @@ public class StockpileTest extends TestUtil {
 		ReactionRigs rigsReactions = ReactionRigs.NONE;
 		ReactionSecurity securityReactions = ReactionSecurity.NULLSEC;
 		EventList<StockpileItem> eventList = createRxnSubpile(multiplier, typeID, countMinimum, subpileCountMinimum, roundPerRuns, formulaRecursiveLevel, rigsReactions, securityReactions);
-		expectedSylramicFibers(eventList, 23);
+		expectedSylramicFibers(eventList, 23, false);
 	}
 
 	@Test
@@ -144,7 +142,7 @@ public class StockpileTest extends TestUtil {
 		ReactionRigs rigsReactions = ReactionRigs.NONE;
 		ReactionSecurity securityReactions = ReactionSecurity.NULLSEC;
 		EventList<StockpileItem> eventList = createRxnSubpile(multiplier, typeID, countMinimum, subpileCountMinimum, roundPerRuns, formulaRecursiveLevel, rigsReactions, securityReactions);
-		expectedSylramicFibers(eventList, 23);
+		expectedSylramicFibers(eventList, 23, false);
 	}
 
 	@Test
@@ -158,7 +156,7 @@ public class StockpileTest extends TestUtil {
 		ReactionRigs rigsReactions = ReactionRigs.NONE;
 		ReactionSecurity securityReactions = ReactionSecurity.NULLSEC;
 		EventList<StockpileItem> eventList = createRxnSubpile(multiplier, typeID, countMinimum, subpileCountMinimum, roundPerRuns, formulaRecursiveLevel, rigsReactions, securityReactions);
-		expectedSylramicFibers(eventList, 23);
+		expectedSylramicFibers(eventList, 23, true);
 	}
 
 	@Test
@@ -172,22 +170,24 @@ public class StockpileTest extends TestUtil {
 		ReactionRigs rigsReactions = ReactionRigs.NONE;
 		ReactionSecurity securityReactions = ReactionSecurity.NULLSEC;
 		EventList<StockpileItem> eventList = createRxnSubpile(multiplier, typeID, countMinimum, subpileCountMinimum, roundPerRuns, formulaRecursiveLevel, rigsReactions, securityReactions);
-		expectedSylramicFibers(eventList, 23);
+		expectedSylramicFibers(eventList, 23, true);
 	}
 
-	private void expectedSylramicFibers(EventList<StockpileItem> eventList, int expectedCount) {
+	private void expectedSylramicFibers(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
+		setLoggingLevel(Level.OFF);
 		assertEquals(expectedCount, eventList.size());
 		int found = 0;
 		for (StockpileItem stockpileItem : eventList) {
+			if (subOnly && stockpileItem.getStockpile().getSubpiles().isEmpty()) { //Not sub
+				found++;
+				continue;
+			}
 			if (stockpileItem.isTotal()) {
 				found++;
 			}
-			if (stockpileItem instanceof SubpileStock) {
-				continue;
-			}
 			if (stockpileItem.getNeededTypeID() == 16678) { //Sylramic Fibers
 				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
-				//assertEquals("Sylramic Fibers", 24002, stockpileItem.getCountMinimumMultiplied());
+				assertEquals("Sylramic Fibers", 24002, stockpileItem.getCountMinimumMultiplied());
 				found++;
 
 				//24002 Target > 6000 per run = 5 runs
@@ -206,9 +206,9 @@ public class StockpileTest extends TestUtil {
 				//assertEquals("Ceramic Powder", 501, stockpileItem.getCountMinimumMultiplied());
 				long countMinimum = stockpileItem.getCountMinimumMultiplied();
 				assertTrue("Ceramic Powder was " + countMinimum + " expected 500 or 501", countMinimum == 500 || countMinimum == 501);
+				found++;
 
 				//500 Target > 200 per run > 3 Runs
-				found++;
 			}
 			if (stockpileItem.getNeededTypeID() == 4246) { //Hydrogen Fuel Block
 				//assertEquals(1, stockpileItem.getCountMinimum(), 0.0000001);
@@ -314,12 +314,17 @@ public class StockpileTest extends TestUtil {
 		assertEquals(expectedCount, eventList.size());
 		int found = 0;
 		for (StockpileItem stockpileItem : eventList) {
+			if (subOnly && stockpileItem.getStockpile().getSubpiles().isEmpty()) { //Not sub
+				found++;
+				continue;
+			}
 			if (stockpileItem.isTotal()) {
 				found++;
+				continue;
 			}
 			if (stockpileItem.getNeededTypeID() == 11186) { //Malediction Blueprint (Mfg)
 				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
-				//assertEquals("Malediction", 5, stockpileItem.getCountMinimumMultiplied());
+				assertEquals("Malediction", 5, stockpileItem.getCountMinimumMultiplied());
 				found++;
 
 				//5 Target > 1 per run = 5 runs
@@ -499,7 +504,6 @@ public class StockpileTest extends TestUtil {
 
 				//???
 			}
-			System.out.println(stockpileItem.getNeededTypeID() + " " + stockpileItem.getName() + " " + stockpileItem.getCountMinimumMultiplied());
 		}
 		assertEquals(expectedCount, found);
 	}
@@ -531,13 +535,14 @@ public class StockpileTest extends TestUtil {
 		stockpile.add(item);
 
 		Stockpile subpile = new Stockpile("Malediction Sub", null, Collections.singletonList(filter), multiplier, false);
-		subpile.getSubpiles().clear();
-		subpile.getSubpiles().put(stockpile, subpileCountMinimum);
-		stockpile.addSubpileLink(subpile);
 
 		Settings.get().getStockpiles().clear();
 		Settings.get().getStockpiles().add(stockpile);
 		Settings.get().getStockpiles().add(subpile);
+
+		subpile.getSubpiles().clear();
+		subpile.getSubpiles().put(stockpile, subpileCountMinimum);
+		stockpile.addSubpileLink(subpile);
 
 		StockpileData stockpileData = new StockpileData(getProfileManager(), getProfileData());
 		
@@ -561,6 +566,7 @@ public class StockpileTest extends TestUtil {
 		
 		EventList<StockpileItem> eventList = EventListManager.create();
 		stockpileData.updateData(eventList);
+
 		return eventList;
 	}
 
@@ -573,18 +579,20 @@ public class StockpileTest extends TestUtil {
 		stockpile.add(item);
 
 		Stockpile subpile = new Stockpile("Sylramic Fibers Sub", null, Collections.singletonList(filter), multiplier, false);
-		subpile.getSubpiles().clear();
-		subpile.getSubpiles().put(stockpile, subpileCountMinimum);
-		stockpile.addSubpileLink(subpile);
 
 		Settings.get().getStockpiles().clear();
 		Settings.get().getStockpiles().add(stockpile);
 		Settings.get().getStockpiles().add(subpile);
 		
+		subpile.getSubpiles().clear();
+		subpile.getSubpiles().put(stockpile, subpileCountMinimum);
+		stockpile.addSubpileLink(subpile);
+	
 		StockpileData stockpileData = new StockpileData(getProfileManager(), getProfileData());
 		
 		EventList<StockpileItem> eventList = EventListManager.create();
 		stockpileData.updateData(eventList);
+
 		return eventList;
 	}
 
