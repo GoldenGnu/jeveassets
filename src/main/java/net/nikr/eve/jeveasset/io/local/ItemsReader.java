@@ -115,7 +115,8 @@ public final class ItemsReader extends AbstractXmlReader<Boolean> {
 		int productQuantity = getIntNotNull(node, "productquantity", 1);
 		String slot = getStringOptional(node, "slot");
 		String chargeSize = getChargeSize(getIntOptional(node, "charges"));
-		return new Item(id, name, group, category, basePrice, volume, packagedVolume, capacity, meta, tech, marketGroup, portion, product, productQuantity, slot, chargeSize, version);
+		Integer skillRank = getIntOptional(node, "skill");
+		return new Item(id, name, group, category, basePrice, volume, packagedVolume, capacity, meta, tech, marketGroup, portion, product, productQuantity, slot, chargeSize, skillRank, version);
 	}
 
 	private void parseMaterials(final Element element, final Item item) throws XmlException {
