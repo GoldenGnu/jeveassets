@@ -2965,7 +2965,7 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		}
 
 		protected SubpileItem(Stockpile stockpile, int level, String path) {
-			super(stockpile, new Item(0, "!"+0, "Stockpile", "", 0, 0, 0, 0, 0, "", false, 0, 0, 1, "", "", null), 0, 0.0, false);
+			super(stockpile, new Item(0, "!"+0, "Stockpile", "", 0, 0, 0, 0, 0, "", false, 0, 0, 1, "", "", 1, null), 0, 0.0, false);
 			this.parentItem = null;
 			this.blueprintSettings = null;
 			this.blueprintCount = null;

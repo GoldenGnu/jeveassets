@@ -29,6 +29,6 @@ public class ItemFlagsTest extends TestUtil {
 
 	@Test
 	public void testItemFlags() {
-		assertEquals(142, StaticData.get().getItemFlags().size());
+		assertEquals(143, StaticData.get().getItemFlags().size());
 	}
 }
