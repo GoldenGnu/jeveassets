@@ -143,4 +143,5 @@
     <row flagid="186" flagname="MoonMaterialBay" flagtext="Moon Material Bay"/>
     <row flagid="187" flagname="CapsuleerDeliveries" flagtext="Capsuleer Deliveries"/>
     <row flagid="188" flagname="ExpeditionHold" flagtext="Expedition Hold"/>
+    <row flagid="1000" flagname="HangarAll" flagtext="Hangar All"/>
 </rows>
