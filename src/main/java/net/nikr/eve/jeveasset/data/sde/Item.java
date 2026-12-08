@@ -96,28 +96,29 @@ public class Item implements Comparable<Item>, ItemType {
 	private final List<IndustryMaterial> reactionMaterials = new ArrayList<>();
 	private final String slot;
 	private final String chargeSize;
+	private final int skillRank;
 	//Dynamic values
 	private double priceReprocessed;
 	private double priceReprocessedMax;
 	private double priceManufacturing;
 
 	public Item(int typeID) {
-		this(typeID, emptyType(typeID), "", "", -1, -1, -1, -1, -1, "", false, 0, 0, 1, "", "", null);
+		this(typeID, emptyType(typeID), "", "", -1, -1, -1, -1, -1, "", false, 0, 0, 1, "", "", 1, null);
 	}
 
 	public Item(int typeID, String version) {
-		this(typeID, emptyType(typeID), "", "", -1, -1, -1, -1, -1, "", false, 0, 0, 1, "", "", version);
+		this(typeID, emptyType(typeID), "", "", -1, -1, -1, -1, -1, "", false, 0, 0, 1, "", "", 1, version);
 	}
 
 	public Item(Item item, long basePrice, String tech, int productTypeID, int productQuantity, Set<Integer> blueprintTypeIDs, List<ReprocessedMaterial> reprocessedMaterials, List<IndustryMaterial> manufacturingMaterials, List<IndustryMaterial> reactionMaterials) {
-		this(item.getTypeID(), item.getTypeName(), item.getGroup(), item.getCategory(), basePrice, item.getVolume(), item.getVolumePackaged(), item.getCapacity(), item.getMeta(), tech, item.isMarketGroup(), item.getPortion(), productTypeID, productQuantity, item.getSlot(), item.getChargeSize(), item.getVersion());
+		this(item.getTypeID(), item.getTypeName(), item.getGroup(), item.getCategory(), basePrice, item.getVolume(), item.getVolumePackaged(), item.getCapacity(), item.getMeta(), tech, item.isMarketGroup(), item.getPortion(), productTypeID, productQuantity, item.getSlot(), item.getChargeSize(), item.getSkillRank(), item.getVersion());
 		this.blueprintTypeIDs.addAll(blueprintTypeIDs);
 		this.reprocessedMaterials.addAll(reprocessedMaterials);
 		this.manufacturingMaterials.addAll(manufacturingMaterials);
 		this.reactionMaterials.addAll(reactionMaterials);
 	}
 
-	public Item(final int typeID, final String name, final String group, final String category, final long basePrice, final float volume, final float volumePackaged, final float capacity, final int meta, final String tech, final boolean marketGroup, final int portion, final int productTypeID, final int productQuantity, String slot, String chargeSize, String version) {
+	public Item(final int typeID, final String name, final String group, final String category, final long basePrice, final float volume, final float volumePackaged, final float capacity, final int meta, final String tech, final boolean marketGroup, final int portion, final int productTypeID, final int productQuantity, String slot, String chargeSize, Integer skillRank, String version) {
 		this.typeID = typeID;
 		this.name = name;
 		this.group = group.intern();
@@ -145,6 +146,11 @@ public class Item implements Comparable<Item>, ItemType {
 			this.chargeSize = chargeSize;
 		} else {
 			this.chargeSize = "None";
+		}
+		if (skillRank != null && skillRank > 1) {
+			this.skillRank = skillRank;
+		} else {
+			this.skillRank = 1;
 		}
 	}
 
@@ -284,6 +290,10 @@ public class Item implements Comparable<Item>, ItemType {
 
 	public String getChargeSize() {
 		return chargeSize;
+	}
+
+	public Integer getSkillRank() {
+		return skillRank;
 	}
 
 	public boolean isEmpty() {
