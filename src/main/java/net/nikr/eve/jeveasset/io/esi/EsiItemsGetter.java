@@ -146,6 +146,7 @@ public class EsiItemsGetter extends AbstractEsiGetter {
 		int metaLevel = 0;
 		List<DogmaAttribute> dogmaAttributes = typeResponse.getDogmaAttributes();
 		Integer charge = null;
+		Integer skillRank = null;
 		if (dogmaAttributes != null) {
 			for (DogmaAttribute attribute : dogmaAttributes) {
 				if (attribute.getAttributeId() == 1692) { //1692 = meta group
@@ -156,6 +157,9 @@ public class EsiItemsGetter extends AbstractEsiGetter {
 				}
 				if (attribute.getAttributeId() == 128) { //128 = The size of the charges that can fit in the turret/whatever.
 					charge = attribute.getValue().intValue();
+				}
+				if (attribute.getAttributeId() == 275) { //275 = This attribute is a multiplier to the number of skill points required to train. Skill points required to train a skill = 250 * skillTimeConstant * sqrt(32)^(skillLevel - 1)
+					skillRank = attribute.getValue().intValue();
 				}
 			}
 		}
@@ -204,7 +208,7 @@ public class EsiItemsGetter extends AbstractEsiGetter {
 		//Charge Size
 		String chargeSize = ItemsReader.getChargeSize(charge);
 		//Item
-		item = new Item(typeID, name, group, category, basePrice, volume, packagedVolume, capacity, metaLevel, techLevel, marketGroup, portion, productTypeID, productQuantity, slot, chargeSize, ESI_ITEM_VERSION);
+		item = new Item(typeID, name, group, category, basePrice, volume, packagedVolume, capacity, metaLevel, techLevel, marketGroup, portion, productTypeID, productQuantity, slot, chargeSize, skillRank, ESI_ITEM_VERSION);
 
 		//EveRef Update
 		item = EveRefGetter.getItem(item); //Update from EveRef
