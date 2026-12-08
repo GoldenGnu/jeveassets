@@ -383,10 +383,8 @@ public class SkillsOverviewTab extends JMainTabSecondary {
 	}
 
 	private double skillPointsForLevel(int typeID, int level) {
-		double rank = 1.0;
-		ApiIdConverter.getItem(typeID);
-
-		return RANK_1_LEVELS[level - 1] * rank;
+		Item item = ApiIdConverter.getItem(typeID);
+		return RANK_1_LEVELS[level - 1] * item.getSkillRank();
 	}
 
 	public Map<Integer, Integer> importSkillPlan(String text) {
