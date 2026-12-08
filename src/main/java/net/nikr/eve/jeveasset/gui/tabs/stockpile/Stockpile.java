@@ -3088,14 +3088,16 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 				double subMultiplier = stock.getSubMultiplier();
 				double countNeeded;
 				if (materialLink != null) {
+					SubpileItem bpCount = materialLink.getBlueprintCount();
+					StockpileItemMaterial bpSettings = materialLink.getBlueprintSettings();
 					//This assume the countNow is set on the first item, which is it should™
-					final long blueprintCountNow = blueprintCountNows.getOrDefault(materialLink.getBlueprintCount().getNeededTypeID(), materialLink.getBlueprintCount().getCountNow());
-					countNeeded = UpdateMaterial.getCountNeeded(materialLink.getBlueprintSettings(), materialLink.getBlueprintCount(), blueprintCountNow, subMultiplier, item);
+					final long blueprintCountNow = blueprintCountNows.getOrDefault(bpCount.getNeededTypeID(), bpCount.getCountNow());
+					countNeeded = UpdateMaterial.getCountNeeded(bpSettings, bpCount, blueprintCountNow, subMultiplier, item);
 					if (countNeeded > 0) { //All blueprintCountNow used
-						blueprintCountNows.put(materialLink.getBlueprintCount().getNeededTypeID(), 0L);
+						blueprintCountNows.put(bpCount.getNeededTypeID(), 0L);
 					} else { //Updated blueprintCountNow
-						long blueprintCountUsed = (long) Math.ceil(UpdateMaterial.getCountMinimum(materialLink.getBlueprintSettings(), item));
-						blueprintCountNows.put(materialLink.getBlueprintCount().getNeededTypeID(), blueprintCountNow - blueprintCountUsed);
+						final long blueprintCountUsed = (long) Math.ceil(bpCount.getCountMinimumUnmodifiedMultipliedDouble() * subMultiplier);
+						blueprintCountNows.put(bpCount.getNeededTypeID(), blueprintCountNow - blueprintCountUsed);
 					}
 				} else {
 					countNeeded = item.getCountMinimum() * subMultiplier;

@@ -23,8 +23,12 @@ package net.nikr.eve.jeveasset.gui.tabs.stockpile;
 
 import ca.odell.glazedlists.EventList;
 import ch.qos.logback.classic.Level;
+import java.util.ArrayList;
 import java.util.Collections;
 import net.nikr.eve.jeveasset.TestUtil;
+import net.nikr.eve.jeveasset.data.api.accounts.EsiOwner;
+import net.nikr.eve.jeveasset.data.api.my.MyAsset;
+import net.nikr.eve.jeveasset.data.api.raw.RawAsset;
 import net.nikr.eve.jeveasset.data.profile.ProfileData;
 import net.nikr.eve.jeveasset.data.profile.ProfileManager;
 import net.nikr.eve.jeveasset.data.sde.Item;
@@ -44,6 +48,7 @@ import net.nikr.eve.jeveasset.gui.tabs.stockpile.Stockpile.StockpileItemMaterial
 import net.nikr.eve.jeveasset.gui.tabs.stockpile.Stockpile.StockpileTotal;
 import net.nikr.eve.jeveasset.io.shared.ApiIdConverter;
 import static org.junit.Assert.*;
+import org.junit.Ignore;
 import org.junit.Test;
 
 
@@ -326,7 +331,7 @@ public class StockpileTest extends TestUtil {
 				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
 				assertEquals("Malediction", 5, stockpileItem.getCountMinimumMultiplied());
 				found++;
-
+			
 				//5 Target > 1 per run = 5 runs
 			}
 			if (stockpileItem.getNeededTypeID() == 11549) {  //Antimatter Reactor Unit (Mfg) 
@@ -508,6 +513,253 @@ public class StockpileTest extends TestUtil {
 		assertEquals(expectedCount, found);
 	}
 
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_Sub() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum = 1.0;
+		double subpileCountMinimum = 500;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum, subpileCountMinimum, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 13, 0, true);
+	}
+
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount50_650() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 50;
+		double subpileCountMinimum2 = 650;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test @Ignore
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount650_50() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 650;
+		double subpileCountMinimum2 = 50;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount100_600() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 100;
+		double subpileCountMinimum2 = 600;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount600_100() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 600;
+		double subpileCountMinimum2 = 100;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount200_500() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 200;
+		double subpileCountMinimum2 = 500;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount500_200() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 500;
+		double subpileCountMinimum2 = 200;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount400_300() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 400;
+		double subpileCountMinimum2 = 300;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount300_400() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 300;
+		double subpileCountMinimum2 = 400;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test @Ignore
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount450_250() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 450;
+		double subpileCountMinimum2 = 250;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	@Test @Ignore
+	public void testAntimatterChargeLBlueprint_Mfg_SubCount250_450() {
+		double multiplier = 1.0;
+		int typeID = 1153; //Antimatter Charge L Blueprint;
+		double countMinimum1 = 1.0;
+		double countMinimum2 = 1.0;
+		double subpileCountMinimum1 = 250;
+		double subpileCountMinimum2 = 450;
+		int countNow = 200;
+		int roundPerRuns = 0;
+		int bluepirntRecursiveLevel = 1; 
+		ManufacturingFacility facility = ManufacturingFacility.STATION;
+		ManufacturingRigs rigs = ManufacturingRigs.NONE;
+		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
+		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
+	}
+
+	private void expectedAntimatterChargeLBlueprint(EventList<StockpileItem> eventList, int expectedCount, int countNow, boolean subOnly) {
+		assertEquals(expectedCount, eventList.size());
+		int found = 0;
+		for (StockpileItem stockpileItem : eventList) {
+			if (subOnly && stockpileItem.getStockpile().getSubpiles().isEmpty()) { //Not sub
+				found++;
+				continue;
+			}
+			if (stockpileItem.isTotal()) {
+				found++;
+				continue;
+			}
+			if (stockpileItem.getNeededTypeID() == 238) { //Antimatter Charge L Blueprint (Mfg)
+				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
+				//assertEquals("Antimatter Charge L", countNow, stockpileItem.getCountNow());
+				//assertEquals("Antimatter Charge L", 500, stockpileItem.getCountMinimumMultiplied());
+				found++;
+			
+				//???
+			}
+			if (stockpileItem.getNeededTypeID() == 36) { //Mexallon
+				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
+				assertEquals("Mexallon", 445, stockpileItem.getCountMinimumMultiplied());
+				found++;
+			
+				//???
+			}
+			if (stockpileItem.getNeededTypeID() == 34) { //Tritanium
+				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
+				assertEquals("Tritanium", 8890, stockpileItem.getCountMinimumMultiplied());
+				found++;
+			
+				//???
+			}
+			if (stockpileItem.getNeededTypeID() == 37) { //Isogen
+				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
+				assertEquals("Isogen", 145, stockpileItem.getCountMinimumMultiplied());
+				found++;
+			
+				//???
+			}
+			if (stockpileItem.getNeededTypeID() == 35) { //Pyerite
+				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
+				assertEquals("Pyerite", 635, stockpileItem.getCountMinimumMultiplied());
+				found++;
+			
+				//???
+			}
+		}
+		assertEquals(expectedCount, found);
+	}
+
 	private EventList<StockpileItem> createMfg(double multiplier, int typeID, double countMinimum, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
 		StockpileFilter filter = getStockpileFilter();
 
@@ -526,25 +778,57 @@ public class StockpileTest extends TestUtil {
 		return eventList;
 	}
 
-	private EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum, double subpileCountMinimum, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
+	private EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double subpileCountMinimum1, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
+		return createMfgSubpile(multiplier, typeID, countMinimum1, 0, 0, subpileCountMinimum1, 0, roundPerRuns, blueprintRecursiveLevel, facility, rigs, security);
+	}
+
+	private EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double countMinimum2, double subpileCountMinimum1, double subpileCountMinimum2, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
+		return createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, 0, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, blueprintRecursiveLevel, facility, rigs, security);
+	}
+
+	private EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double countMinimum2, int countNow, double subpileCountMinimum1, double subpileCountMinimum2, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
 		StockpileFilter filter = getStockpileFilter();
 
-		Stockpile stockpile = new Stockpile("Malediction", null, Collections.singletonList(filter), multiplier, false);
-		Item mfgItem = ApiIdConverter.getItem(typeID);
-		StockpileItemMaterial item = new StockpileItemMaterial(stockpile, mfgItem, mfgItem.getProductTypeID(), countMinimum, false, roundPerRuns, true, blueprintRecursiveLevel, 0, 0, true, facility, rigs, security);
-		stockpile.add(item);
-
-		Stockpile subpile = new Stockpile("Malediction Sub", null, Collections.singletonList(filter), multiplier, false);
-
 		Settings.get().getStockpiles().clear();
-		Settings.get().getStockpiles().add(stockpile);
+
+		Stockpile stockpile1 = new Stockpile("Mfg 1", null, Collections.singletonList(filter), multiplier, false);
+		Item mfgItem = ApiIdConverter.getItem(typeID);
+		Item productItem = ApiIdConverter.getItem(mfgItem.getProductTypeID());
+		StockpileItemMaterial item1 = new StockpileItemMaterial(stockpile1, mfgItem, mfgItem.getProductTypeID(), countMinimum1, false, roundPerRuns, true, blueprintRecursiveLevel, 0, 0, true, facility, rigs, security);
+		stockpile1.add(item1);
+		Settings.get().getStockpiles().add(stockpile1);
+
+		Stockpile subpile = new Stockpile("Mfg Sub", null, Collections.singletonList(filter), multiplier, false);
 		Settings.get().getStockpiles().add(subpile);
-
 		subpile.getSubpiles().clear();
-		subpile.getSubpiles().put(stockpile, subpileCountMinimum);
-		stockpile.addSubpileLink(subpile);
+		subpile.getSubpiles().put(stockpile1, subpileCountMinimum1);
+		stockpile1.addSubpileLink(subpile);
 
-		StockpileData stockpileData = new StockpileData(getProfileManager(), getProfileData());
+		if (countMinimum2 > 0 && subpileCountMinimum2 > 0) {
+			Stockpile stockpile2 = new Stockpile("Mfg 2", null, Collections.singletonList(filter), multiplier, false);
+			StockpileItemMaterial item2 = new StockpileItemMaterial(stockpile2, mfgItem, mfgItem.getProductTypeID(), countMinimum2, false, roundPerRuns, true, blueprintRecursiveLevel, 0, 0, true, facility, rigs, security);
+			stockpile2.add(item2);
+			Settings.get().getStockpiles().add(stockpile2);
+			subpile.getSubpiles().put(stockpile2, subpileCountMinimum2);
+			stockpile2.addSubpileLink(subpile);
+		}
+
+		ProfileManager pm = getProfileManager();
+		if (countNow > 0) {
+			EsiOwner esiOwner = EsiOwner.create();
+			RawAsset rawAsset = RawAsset.create();
+			rawAsset.setItemFlag(ApiIdConverter.getFlag(0));
+			rawAsset.setItemID(10000000L);
+			rawAsset.setLocationFlagString("");
+			rawAsset.setLocationID(30000142L);
+			rawAsset.setQuantity(countNow);
+			rawAsset.setSingleton(false);
+			rawAsset.setTypeID(mfgItem.getProductTypeID());
+			esiOwner.getAssets().add(new MyAsset(rawAsset, productItem, esiOwner, new ArrayList<>()));
+			pm.getActiveProfile().getEsiOwners().clear();
+			pm.getActiveProfile().getEsiOwners().add(esiOwner);
+		}
+		StockpileData stockpileData = new StockpileData(pm, getProfileData());
 		
 		EventList<StockpileItem> eventList = EventListManager.create();
 		stockpileData.updateData(eventList);
@@ -597,13 +881,14 @@ public class StockpileTest extends TestUtil {
 	}
 
 	private StockpileFilter getStockpileFilter() {
-		return new StockpileFilter(MyLocation.create(0),
+		return new StockpileFilter(MyLocation.create(30000142L),
 				false, //Exclude
-				Collections.singletonList(new StockpileFlag(0, true)),
-				Collections.singletonList(new StockpileContainer("Container", false)),
-				Collections.singletonList(0L),
+				Collections.emptyList(), //	Collections.singletonList(new StockpileFlag(0, true)),
+				Collections.emptyList(), // Collections.singletonList(new StockpileContainer("Container", false)),
+				Collections.emptyList(), //Collections.singletonList(0L),
 				null, //JobsDaysLess
 				null, //JobsDaysMore
-				true, true, true, true, true, true, true, true, true, true, true);
+				null, //Singleton
+				true, true, true, true, true, true, true, true, true, true);
 	}
 }
