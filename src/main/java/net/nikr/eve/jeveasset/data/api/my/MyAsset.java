@@ -232,6 +232,7 @@ public class MyAsset extends RawAsset implements Comparable<MyAsset>, InfoItem, 
 				omegaClone.getProductQuantity(),
 				omegaClone.getSlot(),
 				omegaClone.getChargeSize(),
+				omegaClone.getSkillRank(),
 				null);
 	}
 
