@@ -3088,7 +3088,6 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		private double calcCountMinimum(Multiplier multiplier) {
 			double countMinimum = 0;
 			Map<Integer, Long> blueprintCountNows = new HashMap<>();
-			double countNows = getCountNow();
 			for (SubpileItemLink link : itemLinks) {
 				SubMultiplier stock = link.getSubpileStock();
 				StockpileItem item =  link.getStockpileItem();
@@ -3109,10 +3108,7 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 					}
 				} else {
 					if (parentItem instanceof StockpileItemMaterial) {
-						final long count = (long) Math.ceil(item.getCountMinimumUnmodifiedMultipliedDouble() * subMultiplier);
-						double countUsed = UpdateMaterial.getMinimumOutput((StockpileItemMaterial) parentItem, count);
-						countNeeded = Math.max(0, UpdateMaterial.getMinimumOutput((StockpileItemMaterial) parentItem, count) - countNows) / getMultipliedDouble();
-						countNows = Math.max(0, countNows - countUsed);
+						countNeeded = UpdateMaterial.getMinimumOutput((StockpileItemMaterial) parentItem, item.getCountMinimumUnmodifiedMultipliedDouble() * subMultiplier) / getMultipliedDouble();
 					} else {
 						countNeeded = item.getCountMinimum() * subMultiplier;
 					}

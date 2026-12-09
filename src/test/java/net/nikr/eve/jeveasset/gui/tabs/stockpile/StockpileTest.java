@@ -524,7 +524,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum, subpileCountMinimum, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 13, true);
+		expectedAntimatterChargeLBlueprint(eventList, 13, 0, true);
 	}
 
 	@Test
@@ -542,7 +542,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -560,7 +560,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -578,7 +578,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -596,7 +596,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -614,7 +614,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -632,7 +632,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -650,7 +650,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -668,7 +668,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -686,7 +686,7 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
 	@Test
@@ -704,10 +704,10 @@ public class StockpileTest extends TestUtil {
 		ManufacturingRigs rigs = ManufacturingRigs.NONE;
 		ManufacturingSecurity security = ManufacturingSecurity.HIGHSEC;
 		EventList<StockpileItem> eventList = createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, countNow, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, bluepirntRecursiveLevel, facility, rigs, security);
-		expectedAntimatterChargeLBlueprint(eventList, 20, true);
+		expectedAntimatterChargeLBlueprint(eventList, 20, countNow, true);
 	}
 
-	public static void expectedAntimatterChargeLBlueprint(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
+	public static void expectedAntimatterChargeLBlueprint(EventList<StockpileItem> eventList, int expectedCount, int countNow, boolean subOnly) {
 		assertEquals(expectedCount, eventList.size());
 		int found = 0;
 		for (StockpileItem stockpileItem : eventList) {
@@ -722,7 +722,7 @@ public class StockpileTest extends TestUtil {
 			if (stockpileItem.getNeededTypeID() == 238) { //Antimatter Charge L Blueprint (Mfg)
 				//assertEquals("Sylramic Fibers", 2, stockpileItem.getCountMinimum(), 0.0000001);
 				//assertEquals("Antimatter Charge L", countNow, stockpileItem.getCountNow());
-				assertEquals("Antimatter Charge L", 500, stockpileItem.getCountMinimumMultiplied());
+				assertEquals("Antimatter Charge L", 500, stockpileItem.getCountMinimumMultiplied() - countNow);
 				found++;
 			
 				//???
