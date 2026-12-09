@@ -53,23 +53,23 @@ import org.junit.Test;
 
 public class StockpileTest extends TestUtil {
 
-	private ProfileManager profileManager;
-	private ProfileData profileData;
+	private static ProfileManager profileManager;
+	private static ProfileData profileData;
 
-	public ProfileManager getProfileManager() {
+	public static ProfileManager getProfileManager() {
 		if (profileManager == null) {
 			profileManager = new ProfileManager();
 		}
 		return profileManager;
 	}
 
-	public ProfileData getProfileData() {
+	public static ProfileData getProfileData() {
+		setLoggingLevel(Level.OFF);
 		if (profileData == null) {
-			setLoggingLevel(Level.OFF);
 			profileData = new ProfileData(getProfileManager());
-			profileData.updateEventLists();
-			setLoggingLevel(Level.INFO);
 		}
+		profileData.updateEventLists();
+		setLoggingLevel(Level.INFO);
 		return profileData;
 	}
 
@@ -177,7 +177,7 @@ public class StockpileTest extends TestUtil {
 		expectedSylramicFibers(eventList, 23, true);
 	}
 
-	private void expectedSylramicFibers(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
+	public static void expectedSylramicFibers(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
 		assertEquals(expectedCount, eventList.size());
 		int found = 0;
 		for (StockpileItem stockpileItem : eventList) {
@@ -314,7 +314,7 @@ public class StockpileTest extends TestUtil {
 		expectedMaledictionBlueprint(eventList, 55, true);
 	}
 
-	private void expectedMaledictionBlueprint(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
+	public static void expectedMaledictionBlueprint(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
 		assertEquals(expectedCount, eventList.size());
 		int found = 0;
 		for (StockpileItem stockpileItem : eventList) {
@@ -707,7 +707,7 @@ public class StockpileTest extends TestUtil {
 		expectedAntimatterChargeLBlueprint(eventList, 20, true);
 	}
 
-	private void expectedAntimatterChargeLBlueprint(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
+	public static void expectedAntimatterChargeLBlueprint(EventList<StockpileItem> eventList, int expectedCount, boolean subOnly) {
 		assertEquals(expectedCount, eventList.size());
 		int found = 0;
 		for (StockpileItem stockpileItem : eventList) {
@@ -759,7 +759,7 @@ public class StockpileTest extends TestUtil {
 		assertEquals(expectedCount, found);
 	}
 
-	private EventList<StockpileItem> createMfg(double multiplier, int typeID, double countMinimum, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
+	public static EventList<StockpileItem> createMfg(double multiplier, int typeID, double countMinimum, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
 		StockpileFilter filter = getStockpileFilter();
 
 		Stockpile stockpile = new Stockpile("Malediction", null, Collections.singletonList(filter), multiplier, false);
@@ -777,15 +777,15 @@ public class StockpileTest extends TestUtil {
 		return eventList;
 	}
 
-	private EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double subpileCountMinimum1, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
+	public static EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double subpileCountMinimum1, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
 		return createMfgSubpile(multiplier, typeID, countMinimum1, 0, 0, subpileCountMinimum1, 0, roundPerRuns, blueprintRecursiveLevel, facility, rigs, security);
 	}
 
-	private EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double countMinimum2, double subpileCountMinimum1, double subpileCountMinimum2, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
+	public static EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double countMinimum2, double subpileCountMinimum1, double subpileCountMinimum2, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
 		return createMfgSubpile(multiplier, typeID, countMinimum1, countMinimum2, 0, subpileCountMinimum1, subpileCountMinimum2, roundPerRuns, blueprintRecursiveLevel, facility, rigs, security);
 	}
 
-	private EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double countMinimum2, int countNow, double subpileCountMinimum1, double subpileCountMinimum2, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
+	public static EventList<StockpileItem> createMfgSubpile(double multiplier, int typeID, double countMinimum1, double countMinimum2, int countNow, double subpileCountMinimum1, double subpileCountMinimum2, int roundPerRuns, int blueprintRecursiveLevel, ManufacturingFacility facility, ManufacturingRigs rigs, ManufacturingSecurity security) {
 		StockpileFilter filter = getStockpileFilter();
 
 		Settings.get().getStockpiles().clear();
@@ -813,6 +813,7 @@ public class StockpileTest extends TestUtil {
 		}
 
 		ProfileManager pm = getProfileManager();
+		pm.getActiveProfile().getEsiOwners().clear();
 		if (countNow > 0) {
 			EsiOwner esiOwner = EsiOwner.create();
 			RawAsset rawAsset = RawAsset.create();
@@ -824,7 +825,6 @@ public class StockpileTest extends TestUtil {
 			rawAsset.setSingleton(false);
 			rawAsset.setTypeID(mfgItem.getProductTypeID());
 			esiOwner.getAssets().add(new MyAsset(rawAsset, productItem, esiOwner, new ArrayList<>()));
-			pm.getActiveProfile().getEsiOwners().clear();
 			pm.getActiveProfile().getEsiOwners().add(esiOwner);
 		}
 		StockpileData stockpileData = new StockpileData(pm, getProfileData());
@@ -834,7 +834,7 @@ public class StockpileTest extends TestUtil {
 		return eventList;
 	}
 
-	private EventList<StockpileItem> createRxn(double multiplier, int typeID, double countMinimum, int roundPerRuns, int formulaRecursiveLevel, ReactionRigs rigsReactions, ReactionSecurity securityReactions) {
+	public static EventList<StockpileItem> createRxn(double multiplier, int typeID, double countMinimum, int roundPerRuns, int formulaRecursiveLevel, ReactionRigs rigsReactions, ReactionSecurity securityReactions) {
 		StockpileFilter filter = getStockpileFilter();
 
 		Stockpile stockpile = new Stockpile("Sylramic Fibers", null, Collections.singletonList(filter), multiplier, false);
@@ -853,7 +853,7 @@ public class StockpileTest extends TestUtil {
 		return eventList;
 	}
 
-	private EventList<StockpileItem> createRxnSubpile(double multiplier, int typeID, double countMinimum, double subpileCountMinimum, int roundPerRuns, int formulaRecursiveLevel, ReactionRigs rigsReactions, ReactionSecurity securityReactions) {
+	public static EventList<StockpileItem> createRxnSubpile(double multiplier, int typeID, double countMinimum, double subpileCountMinimum, int roundPerRuns, int formulaRecursiveLevel, ReactionRigs rigsReactions, ReactionSecurity securityReactions) {
 		StockpileFilter filter = getStockpileFilter();
 
 		Stockpile stockpile = new Stockpile("Sylramic Fibers", null, Collections.singletonList(filter), multiplier, false);
@@ -879,7 +879,7 @@ public class StockpileTest extends TestUtil {
 		return eventList;
 	}
 
-	private StockpileFilter getStockpileFilter() {
+	public static StockpileFilter getStockpileFilter() {
 		return new StockpileFilter(MyLocation.create(30000142L),
 				false, //Exclude
 				Collections.emptyList(), //	Collections.singletonList(new StockpileFlag(0, true)),
