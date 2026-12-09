@@ -22,6 +22,7 @@ package net.nikr.eve.jeveasset.gui.tabs.stockpile;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
@@ -2428,15 +2429,23 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		}
 
 		private static double getMinimumRuns(StockpileItemMaterial blueprintSettings, double runs) {
-			double productQuantity = blueprintSettings.getItem().getProductQuantity();
-			if (productQuantity < 1) {
-				productQuantity = 1;
-			}
 			if (runs == 0) {
 				return 0;
 			}
-			runs = Math.ceil(runs / productQuantity) * productQuantity; //Minimum amount of runs
-			return runs / productQuantity ;
+			double productQuantity = Math.max(1.0, blueprintSettings.getItem().getProductQuantity());
+			return Math.ceil(runs / productQuantity);  //Minimum amount of runs
+		}
+
+		private static double getMinimumOutput(StockpileItemMaterial blueprintSettings, double countMinimum) {
+			if (countMinimum == 0) {
+				return 0;
+			}
+			BigDecimal productQuantity = BigDecimal.valueOf(blueprintSettings.getItem().getProductQuantity()).max(BigDecimal.ONE);
+			return BigDecimal.valueOf(countMinimum)
+							.divide(productQuantity, MathContext.DECIMAL64)
+							.setScale(0, RoundingMode.CEILING)
+							.multiply(productQuantity)
+							.doubleValue();
 		}
 
 	}
@@ -2940,9 +2949,7 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		}
 
 		public SubpileItem(Stockpile stockpile, StockpileItemMaterial parentItem, StockpileItemMaterial parentMaterial, SubpileItem subpileMaterial, SubMultiplier subpileStock, int level, String path) {
-			this(stockpile, parentItem.getItem(), parentItem.getNeededTypeID(), parentItem, parentMaterial, subpileMaterial, true, subpileStock, level, path);
-			setLevel(parentItem.getLevel());
-			updateText();
+			this(stockpile, parentItem.getItem(), parentItem.getNeededTypeID(), parentItem, parentMaterial, subpileMaterial, true, subpileStock, parentItem.getLevel(), path);
 		}
 
 		public SubpileItem(Stockpile stockpile, StockpileItem parentItem, StockpileItemMaterial parentMaterial, SubpileItem subpileMaterial, SubMultiplier subpileStock, int level, String path) {
@@ -3081,6 +3088,7 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 		private double calcCountMinimum(Multiplier multiplier) {
 			double countMinimum = 0;
 			Map<Integer, Long> blueprintCountNows = new HashMap<>();
+			double countNows = getCountNow();
 			for (SubpileItemLink link : itemLinks) {
 				SubMultiplier stock = link.getSubpileStock();
 				StockpileItem item =  link.getStockpileItem();
@@ -3096,11 +3104,18 @@ public class Stockpile implements Comparable<Stockpile>, LocationsType, OwnersTy
 					if (countNeeded > 0) { //All blueprintCountNow used
 						blueprintCountNows.put(bpCount.getNeededTypeID(), 0L);
 					} else { //Updated blueprintCountNow
-						final long blueprintCountUsed = (long) Math.ceil(bpCount.getCountMinimumUnmodifiedMultipliedDouble() * subMultiplier);
-						blueprintCountNows.put(bpCount.getNeededTypeID(), blueprintCountNow - blueprintCountUsed);
+						final long countUsed = (long) UpdateMaterial.getMinimumOutput(bpSettings, bpCount.getCountMinimumUnmodifiedMultipliedDouble() * subMultiplier);
+						blueprintCountNows.put(bpCount.getNeededTypeID(), blueprintCountNow - countUsed);
 					}
 				} else {
-					countNeeded = item.getCountMinimum() * subMultiplier;
+					if (parentItem instanceof StockpileItemMaterial) {
+						final long count = (long) Math.ceil(item.getCountMinimumUnmodifiedMultipliedDouble() * subMultiplier);
+						double countUsed = UpdateMaterial.getMinimumOutput((StockpileItemMaterial) parentItem, count);
+						countNeeded = Math.max(0, UpdateMaterial.getMinimumOutput((StockpileItemMaterial) parentItem, count) - countNows) / getMultipliedDouble();
+						countNows = Math.max(0, countNows - countUsed);
+					} else {
+						countNeeded = item.getCountMinimum() * subMultiplier;
+					}
 				}
 				countMinimum += multiplier.multiply(item, getStockpile(), countNeeded);
 			}
