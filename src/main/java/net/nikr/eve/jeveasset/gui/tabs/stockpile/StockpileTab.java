@@ -2024,18 +2024,23 @@ public class StockpileTab extends JMainTabSecondary implements TagUpdate {
 				if (stockpiles == null || stockpiles.isEmpty()) {
 					return;
 				}
-				int returnValue = JOptionPane.showConfirmDialog(program.getMainWindow().getFrame(), TabsStockpile.get().groupShoppingListMsg(), TabsStockpile.get().groupShoppingListTitle(), JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE);
-				if (returnValue == JOptionPane.YES_OPTION) {
-					stockpileShoppingListDialog.show(stockpiles);
-				} else {
-					List<Stockpile> shownStockpiles = new ArrayList<>();
-					for (Stockpile s : stockpiles) {
-						if (program.getProfileManager().getStockpileIDs().isShown(s.getStockpileID())) {
-							shownStockpiles.add(s);
-						}
+				List<Stockpile> shownStockpiles = new ArrayList<>();
+				boolean includeHidden = false;
+				for (Stockpile s : stockpiles) {
+					if (program.getProfileManager().getStockpileIDs().isShown(s.getStockpileID())) {
+						shownStockpiles.add(s);
+					} else {
+						includeHidden = true;
 					}
-					stockpileShoppingListDialog.show(shownStockpiles);
 				}
+				if (includeHidden) {
+					int returnValue = JOptionPane.showConfirmDialog(program.getMainWindow().getFrame(), TabsStockpile.get().groupShoppingListMsg(), TabsStockpile.get().groupShoppingListTitle(), JOptionPane.YES_NO_OPTION, JOptionPane.PLAIN_MESSAGE);
+					if (returnValue != JOptionPane.YES_OPTION) {
+						stockpileShoppingListDialog.show(shownStockpiles);
+						return;
+					}
+				}
+				stockpileShoppingListDialog.show(stockpiles);
 			} else if (StockpileAction.COLLAPSE.name().equals(e.getActionCommand())) { //Collapse all
 				jTable.expandSeparators(false);
 				Settings.get().getStockpileGroupSettings().setStockpileExpanded(Settings.get().getStockpiles(), false);
