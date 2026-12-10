@@ -453,6 +453,11 @@ class FilterPanel<E> implements Comparable<FilterPanel<E>> {
 		return CompareType.isDateCompare(compareType);
 	}
 
+	private boolean isNonCompare() {
+		CompareType compareType = (CompareType) jCompare.getSelectedItem();
+		return CompareType.isNonCompare(compareType);
+	}
+
 	private void updateNumeric(final boolean saveIndex) {
 		Object object = jCompare.getSelectedItem();
 		CompareType[] compareTypes;
@@ -484,6 +489,11 @@ class FilterPanel<E> implements Comparable<FilterPanel<E>> {
 			jText.setVisible(false);
 			jCompareColumn.setVisible(false);
 			jDate.setVisible(true);
+			jSpacing.setVisible(true);
+		} else if (isNonCompare()) { //Empty/Null
+			jText.setVisible(false);
+			jCompareColumn.setVisible(false);
+			jDate.setVisible(false);
 			jSpacing.setVisible(true);
 		} else { //String
 			jText.setVisible(true);

@@ -96,6 +96,12 @@ public class Filter {
 		EQUALS_NOT(Images.FILTER_NOT_EQUAL.getIcon()) {
 			@Override String getI18N() { return GuiShared.get().filterEqualsNot(); }
 		},
+		NON(Images.FILTER_NON.getIcon()) {
+			@Override String getI18N() { return GuiShared.get().filterNon(); }
+		},
+		NON_NOT(Images.FILTER_NOT_NON.getIcon()) {
+			@Override String getI18N() { return GuiShared.get().filterNotNon(); }
+		},
 		REGEX(Images.FILTER_REGEX.getIcon()) {
 			@Override String getI18N() { return GuiShared.get().filterRegex(); }
 		},
@@ -160,12 +166,16 @@ public class Filter {
 			EQUALS,
 			EQUALS_NOT,
 			REGEX,
+			NON,
+			NON_NOT,
 		};
 		private static final CompareType[] VALUES_STRING = new CompareType[]
 			{CONTAINS,
 			CONTAINS_NOT,
 			EQUALS,
 			EQUALS_NOT,
+			NON,
+			NON_NOT,
 			REGEX,
 			CONTAINS_COLUMN,
 			CONTAINS_NOT_COLUMN,
@@ -177,6 +187,8 @@ public class Filter {
 			CONTAINS_NOT,
 			EQUALS,
 			EQUALS_NOT,
+			NON,
+			NON_NOT,
 			REGEX,
 			GREATER_THAN,
 			LESS_THAN,
@@ -192,6 +204,8 @@ public class Filter {
 			CONTAINS_NOT,
 			EQUALS,
 			EQUALS_NOT,
+			NON,
+			NON_NOT,
 			REGEX,
 			EQUALS_DATE,
 			EQUALS_NOT_DATE,
@@ -239,6 +253,12 @@ public class Filter {
 		public static boolean isRegexCompare(final CompareType compareType) {
 			return compareType == CompareType.REGEX;
 		}
+
+		public static boolean isNonCompare(final CompareType compareType) {
+			return compareType == CompareType.NON
+					|| compareType == CompareType.NON_NOT;
+		}
+		
 		public static boolean isColumnCompare(final CompareType compareType) {
 			return compareType == CompareType.GREATER_THAN_COLUMN
 				|| compareType == CompareType.LESS_THAN_COLUMN

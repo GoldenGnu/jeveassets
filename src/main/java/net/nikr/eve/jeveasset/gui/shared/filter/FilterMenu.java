@@ -45,13 +45,15 @@ class FilterMenu<E> extends JMenu {
 	private final JFrame jFrame;
 	private final FilterGui<E> gui;
 	private final Set<SimpleFilter> filters;
+	private final SimpleFilter nonFilter;
 
-	FilterMenu(final JFrame jFrame, final FilterGui<E> gui, Set<SimpleFilter> filters, final boolean isNumeric, final boolean isDate) {
+	FilterMenu(final JFrame jFrame, final FilterGui<E> gui, Set<SimpleFilter> filters, final SimpleFilter nonFilter, final boolean isNumeric, final boolean isDate) {
 		super(GuiShared.get().popupMenuAddField());
 		this.jFrame = jFrame;
 		this.gui = gui;
 		this.setIcon(Images.FILTER_CONTAIN.getIcon());
 		this.filters = filters;
+		this.nonFilter = nonFilter;
 
 		ListenerClass listener = new ListenerClass();
 
@@ -70,7 +72,7 @@ class FilterMenu<E> extends JMenu {
 			jMenuItem.setIcon(compareType.getIcon());
 			jMenuItem.setActionCommand(compareType.name());
 			jMenuItem.addActionListener(listener);
-			jMenuItem.setEnabled(!filters.isEmpty());
+			jMenuItem.setEnabled(!filters.isEmpty() || (nonFilter != null && (compareType == CompareType.NON || compareType == CompareType.NON_NOT)));
 			add(jMenuItem);
 		}
 	}
@@ -84,8 +86,12 @@ class FilterMenu<E> extends JMenu {
 					return;
 				}
 			}
+			CompareType compareType = Filter.CompareType.valueOf(e.getActionCommand());
+			if (nonFilter != null && (compareType == CompareType.NON || compareType == CompareType.NON_NOT)) {
+				gui.addFilter(nonFilter.getFilter(compareType));
+			}
 			for (SimpleFilter filter : filters) {
-				gui.addFilter(filter.getFilter(e.getActionCommand()));
+				gui.addFilter(filter.getFilter(compareType));
 			}
 		}
 	}
@@ -99,8 +105,7 @@ class FilterMenu<E> extends JMenu {
 			this.text = text;
 		}
 
-		public Filter getFilter(String s) {
-			CompareType compareType = Filter.CompareType.valueOf(s);
+		public Filter getFilter(CompareType compareType) {
 			if (CompareType.isColumnCompare(compareType)) {
 				return new Filter(LogicType.AND, column, compareType, column.name());
 			} else if (compareType == CompareType.LAST_DAYS || compareType == CompareType.NEXT_DAYS) {

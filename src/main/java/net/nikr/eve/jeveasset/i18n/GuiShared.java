@@ -419,6 +419,8 @@ public abstract class GuiShared extends Bundle {
 	public abstract String filterContainsNot();
 	public abstract String filterEquals();
 	public abstract String filterEqualsNot();
+	public abstract String filterNon();
+	public abstract String filterNotNon();
 	public abstract String filterRegex();
 	public abstract String filterGreaterThan();
 	public abstract String filterLastDays();

@@ -87,7 +87,7 @@ public class FilterMatcher<E> implements Matcher<E> {
 		} else {
 			this.text = formatData(text, true);
 		}
-		empty = !enabled || text == null || text.isEmpty();
+		empty = !enabled || ((text == null || text.isEmpty()) && compare != CompareType.NON && compare != CompareType.NON_NOT);
 		and = logic == Filter.LogicType.AND;
 	}
 
@@ -110,7 +110,7 @@ public class FilterMatcher<E> implements Matcher<E> {
 		}
 		Object column = tableFormat.getColumnValue(item, enumColumn.name());
 		if (column == null) {
-			return false;
+			return compare == CompareType.NON;
 		}
 		if (null == compare) { //Fallback: show all...
 			return true;
@@ -125,6 +125,10 @@ public class FilterMatcher<E> implements Matcher<E> {
 				return equalsDate(column, text);
 			case EQUALS_NOT:
 				return !equals(column, text);
+			case NON:
+				return non(column);
+			case NON_NOT:
+				return !non(column);
 			case REGEX:
 				return regex(column, pattern);
 			case EQUALS_NOT_DATE:
@@ -171,11 +175,11 @@ public class FilterMatcher<E> implements Matcher<E> {
 		StringBuilder builder = new StringBuilder();
 		for (EnumTableColumn<E> testColumn : filterControl.getAllColumns()) {
 			Object columnValue = filterControl.getColumnValue(e, testColumn.name());
+			builder.append("\n");
 			if (columnValue != null) {
-				builder.append("\n");
 				builder.append(formatData(columnValue, false));
-				builder.append("\r");
 			}
+			builder.append("\r");
 		}
 		return builder.toString();
 	}
@@ -202,6 +206,10 @@ public class FilterMatcher<E> implements Matcher<E> {
 				return haystack.contains("\n" + text + "\r");
 			case EQUALS_NOT:
 				return !haystack.contains("\n" + text + "\r");
+			case NON:
+				return haystack.contains("\n\r");
+			case NON_NOT:
+				return !haystack.contains("\n\r");
 			case REGEX:
 				return pattern.matcher(haystack).find();
 			default:
@@ -217,6 +225,15 @@ public class FilterMatcher<E> implements Matcher<E> {
 
 		//Equals (case insentive)
 		return formatData(object1, false).equals(formattedText);
+	}
+
+	private boolean non(final Object object) {
+		//Null
+		if (object == null || object.toString().isEmpty()) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private boolean regex(final Object object1, final Pattern pattern) {

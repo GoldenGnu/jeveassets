@@ -268,7 +268,7 @@ public class FilterMatcherTest extends TestUtil {
 		this.percentColumn = percentColumn;
 		FilterMatcher<Item> filterMatcher;
 		filterMatcher = new FilterMatcher<>(filterControl, null, 1, Filter.LogicType.AND, enumColumn, compare, text, true);
-		assertEquals("Matcher: value:" + text + " [" + compare + "]" + enumColumn.getColumnValue(item) + "(" + enumColumn.name() +  ")", expected, filterMatcher.matches(item));
+		assertEquals("Matcher: value:" + text + " [" + compare + "] " + enumColumn.getColumnValue(item) + " (" + enumColumn.name() +  ")", expected, filterMatcher.matches(item));
 		filterMatcher = new FilterMatcher<>(filterControl, null, new Filter(1, Filter.LogicType.AND, enumColumn, compare, text, true));
 		assertEquals("Filter: " + enumColumn.name() + "  value:" + text, expected, filterMatcher.matches(item));
 	}
@@ -302,6 +302,8 @@ public class FilterMatcherTest extends TestUtil {
 			matches(column != TestEnum.NULL,  column, CompareType.EQUALS_NOT, NULL);
 			matches(false, column, CompareType.EQUALS_DATE, NULL);
 			matches(column != TestEnum.NULL,  column, CompareType.EQUALS_NOT_DATE, NULL);
+			matches(column == TestEnum.NULL,  column, CompareType.NON, NULL);
+			matches(column != TestEnum.NULL,  column, CompareType.NON_NOT, NULL);
 			matches(false, column, CompareType.CONTAINS, NULL);
 			matches(column != TestEnum.NULL,  column, CompareType.CONTAINS_NOT, NULL);
 			matches(false, column, CompareType.AFTER, NULL);
@@ -342,6 +344,14 @@ public class FilterMatcherTest extends TestUtil {
 		matches(false, TestEnum.DATE, Filter.CompareType.EQUALS_NOT, DATE);
 		matches(true,  TestEnum.DATE, Filter.CompareType.EQUALS_NOT, DATE_PART);
 		matches(true,  TestEnum.DATE, Filter.CompareType.EQUALS_NOT, DATE_NOT);
+		//Non
+		matches(false, TestEnum.DATE, Filter.CompareType.NON, DATE);
+		matches(false, TestEnum.DATE, Filter.CompareType.NON, DATE_PART);
+		matches(false, TestEnum.DATE, Filter.CompareType.NON, DATE_NOT);
+		//Non not
+		matches(true,  TestEnum.DATE, Filter.CompareType.NON_NOT, DATE);
+		matches(true,  TestEnum.DATE, Filter.CompareType.NON_NOT, DATE_PART);
+		matches(true,  TestEnum.DATE, Filter.CompareType.NON_NOT, DATE_NOT);
 		//Equals date
 		matches(true,  TestEnum.DATE, Filter.CompareType.EQUALS_DATE, DATE);
 		matches(true,  TestEnum.DATE, Filter.CompareType.EQUALS_DATE, DATE_NOT_AFTER);
@@ -431,6 +441,14 @@ public class FilterMatcherTest extends TestUtil {
 		matches(false, TestEnum.TEXT, Filter.CompareType.EQUALS_NOT, TEXT);
 		matches(true,  TestEnum.TEXT, Filter.CompareType.EQUALS_NOT, TEXT_PART);
 		matches(true,  TestEnum.TEXT, Filter.CompareType.EQUALS_NOT, TEXT_NOT);
+		//Non
+		matches(false, TestEnum.TEXT, Filter.CompareType.NON, DATE);
+		matches(false, TestEnum.TEXT, Filter.CompareType.NON, DATE_PART);
+		matches(false, TestEnum.TEXT, Filter.CompareType.NON, DATE_NOT);
+		//Non not
+		matches(true,  TestEnum.TEXT, Filter.CompareType.NON_NOT, DATE);
+		matches(true,  TestEnum.TEXT, Filter.CompareType.NON_NOT, DATE_PART);
+		matches(true,  TestEnum.TEXT, Filter.CompareType.NON_NOT, DATE_NOT);
 		//Contains
 		matches(true,  TestEnum.TEXT, Filter.CompareType.CONTAINS, TEXT);
 		matches(true,  TestEnum.TEXT, Filter.CompareType.CONTAINS, TEXT_PART);
@@ -576,6 +594,18 @@ public class FilterMatcherTest extends TestUtil {
 		matches(true,  testEnum, Filter.CompareType.EQUALS_NOT, "222.1");
 		matches(false, testEnum, Filter.CompareType.EQUALS_NOT, "222");
 		matches(false, testEnum, Filter.CompareType.EQUALS_NOT, "222.0");
+		//Non
+		matches(false, testEnum, Filter.CompareType.NON, "223");
+		matches(false, testEnum, Filter.CompareType.NON, "223.1");
+		matches(false, testEnum, Filter.CompareType.NON, "222.1");
+		matches(false, testEnum, Filter.CompareType.NON, "222");
+		matches(false, testEnum, Filter.CompareType.NON, "222.0");
+		//Non not
+		matches(true,  testEnum, Filter.CompareType.NON_NOT, "223");
+		matches(true,  testEnum, Filter.CompareType.NON_NOT, "223.1");
+		matches(true,  testEnum, Filter.CompareType.NON_NOT, "222.1");
+		matches(true,  testEnum, Filter.CompareType.NON_NOT, "222");
+		matches(true,  testEnum, Filter.CompareType.NON_NOT, "222.0");
 		//Contains
 		matches(true,  testEnum, Filter.CompareType.CONTAINS, "222");
 		matches(true,  testEnum, Filter.CompareType.CONTAINS, "222.0");
@@ -666,6 +696,18 @@ public class FilterMatcherTest extends TestUtil {
 		matches(true,  TestEnum.PERCENT, Filter.CompareType.EQUALS_NOT, "222.1%");
 		matches(false, TestEnum.PERCENT, Filter.CompareType.EQUALS_NOT, "222%");
 		matches(false, TestEnum.PERCENT, Filter.CompareType.EQUALS_NOT, "222.0%");
+		//Non
+		matches(false, TestEnum.PERCENT, Filter.CompareType.NON, "223%");
+		matches(false, TestEnum.PERCENT, Filter.CompareType.NON, "223.1%");
+		matches(false, TestEnum.PERCENT, Filter.CompareType.NON, "222.1%");
+		matches(false, TestEnum.PERCENT, Filter.CompareType.NON, "222%");
+		matches(false, TestEnum.PERCENT, Filter.CompareType.NON, "222.0%");
+		//Non not
+		matches(true,  TestEnum.PERCENT, Filter.CompareType.NON_NOT, "223%");
+		matches(true,  TestEnum.PERCENT, Filter.CompareType.NON_NOT, "223.1%");
+		matches(true,  TestEnum.PERCENT, Filter.CompareType.NON_NOT, "222.1%");
+		matches(true,  TestEnum.PERCENT, Filter.CompareType.NON_NOT, "222%");
+		matches(true,  TestEnum.PERCENT, Filter.CompareType.NON_NOT, "222.0%");
 		//Contains
 		matches(true,  TestEnum.PERCENT, Filter.CompareType.CONTAINS, "222%");
 		matches(true,  TestEnum.PERCENT, Filter.CompareType.CONTAINS, "222.0%");
@@ -793,6 +835,14 @@ public class FilterMatcherTest extends TestUtil {
 		matches(false, new AllColumn<>(), Filter.CompareType.EQUALS_NOT, TEXT);
 		matches(true,  new AllColumn<>(), Filter.CompareType.EQUALS_NOT, TEXT_PART);
 		matches(true,  new AllColumn<>(), Filter.CompareType.EQUALS_NOT, TEXT_NOT);
+		//Non
+		matches(true,  new AllColumn<>(), Filter.CompareType.NON, TEXT);
+		matches(true,  new AllColumn<>(), Filter.CompareType.NON, TEXT_PART);
+		matches(true,  new AllColumn<>(), Filter.CompareType.NON, TEXT_NOT);
+		//Non not
+		matches(false, new AllColumn<>(), Filter.CompareType.NON_NOT, TEXT);
+		matches(false, new AllColumn<>(), Filter.CompareType.NON_NOT, TEXT_PART);
+		matches(false, new AllColumn<>(), Filter.CompareType.NON_NOT, TEXT_NOT);
 		//Contains
 		matches(true,  new AllColumn<>(), Filter.CompareType.CONTAINS, TEXT);
 		matches(true,  new AllColumn<>(), Filter.CompareType.CONTAINS, TEXT_PART);
@@ -818,6 +868,18 @@ public class FilterMatcherTest extends TestUtil {
 		matches(true,  new AllColumn<>(), Filter.CompareType.EQUALS_NOT, "222.1");
 		matches(false, new AllColumn<>(), Filter.CompareType.EQUALS_NOT, "222");
 		matches(false, new AllColumn<>(), Filter.CompareType.EQUALS_NOT, "222.0");
+		//Non
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, "222");
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, "222.0");
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, "223");
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, "223.1");
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, "222.1");
+		//Non not
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, "223");
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, "223.1");
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, "222.1");
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, "222");
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, "222.0");
 		//Contains
 		matches(true,  new AllColumn<>(), Filter.CompareType.CONTAINS, "222");
 		matches(true,  new AllColumn<>(), Filter.CompareType.CONTAINS, "222.0");
@@ -845,6 +907,14 @@ public class FilterMatcherTest extends TestUtil {
 		matches(false, new AllColumn<>(), Filter.CompareType.EQUALS_NOT, DATE);
 		matches(true,  new AllColumn<>(), Filter.CompareType.EQUALS_NOT, DATE_PART);
 		matches(true,  new AllColumn<>(), Filter.CompareType.EQUALS_NOT, DATE_NOT);
+		//Non
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, DATE);
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, DATE_PART);
+		matches(true, new AllColumn<>(), Filter.CompareType.NON, DATE_NOT);
+		//Non not
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, DATE);
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, DATE_PART);
+		matches(false,  new AllColumn<>(), Filter.CompareType.NON_NOT, DATE_NOT);
 		//Contains
 		matches(true,  new AllColumn<>(), Filter.CompareType.CONTAINS, DATE);
 		matches(true,  new AllColumn<>(), Filter.CompareType.CONTAINS, DATE_PART);

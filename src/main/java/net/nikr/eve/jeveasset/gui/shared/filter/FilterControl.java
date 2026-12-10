@@ -235,6 +235,7 @@ public abstract class FilterControl<E> implements ColumnCache<E>, SimpleFilterCo
 	public JMenu getMenu(final JTable jTable, final List<E> items) {
 		boolean isNumeric = false;
 		boolean isDate = false;
+		SimpleFilter nonFilter = null;
 		int columnIndex = jTable.getSelectedColumn();
 		Set<SimpleFilter> simpleFilters = new HashSet<>();
 		if (jTable.getSelectedColumnCount() == 1 //Single cell (column)
@@ -244,6 +245,7 @@ public abstract class FilterControl<E> implements ColumnCache<E>, SimpleFilterCo
 				&& columnIndex >= 0 //Shown column
 				&& columnIndex < tableFormat.getShownColumns().size()) { //Shown column
 			EnumTableColumn<?> column = tableFormat.getShownColumns().get(columnIndex);
+			nonFilter = new SimpleFilter(column, "");
 			if (column != null) {
 				isNumeric = isNumeric(column);
 				isDate = isDate(column);
@@ -255,7 +257,7 @@ public abstract class FilterControl<E> implements ColumnCache<E>, SimpleFilterCo
 				}
 			}
 		}
-		return new FilterMenu<>(jFrame, gui, simpleFilters, isNumeric, isDate);
+		return new FilterMenu<>(jFrame, gui, simpleFilters, nonFilter, isNumeric, isDate);
 	}
 
 	String getName() {
