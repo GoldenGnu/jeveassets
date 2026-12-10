@@ -32,7 +32,6 @@ import javax.swing.JLabel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import net.nikr.eve.jeveasset.Program;
-import net.nikr.eve.jeveasset.ToolLoader;
 import net.nikr.eve.jeveasset.data.settings.ExportSettings.DecimalSeparator;
 import net.nikr.eve.jeveasset.data.settings.Settings;
 import net.nikr.eve.jeveasset.data.settings.Settings.TransactionProfitPrice;
@@ -44,7 +43,6 @@ import net.nikr.eve.jeveasset.i18n.DialoguesSettings;
 
 public class GeneralSettingsPanel extends JSettingsPanel {
 
-	private final JRadioButton jLoadToolsBackground;
 	private final JRadioButton jLoadToolsOpen;
 	private final JRadioButton jLoadToolsStartup;
 	private final JCheckBox jEnterFilters;
@@ -60,8 +58,6 @@ public class GeneralSettingsPanel extends JSettingsPanel {
 		super(program, optionsDialog, DialoguesSettings.get().general(), Images.DIALOG_SETTINGS.getIcon());
 
 		ButtonGroup tools = new ButtonGroup();
-		jLoadToolsBackground = new JRadioButton(DialoguesSettings.get().loadToolsBackground());
-		tools.add(jLoadToolsBackground);
 		jLoadToolsOpen = new JRadioButton(DialoguesSettings.get().loadToolsOpen());
 		tools.add(jLoadToolsOpen);
 		jLoadToolsStartup = new JRadioButton(DialoguesSettings.get().loadToolsStartup());
@@ -105,7 +101,6 @@ public class GeneralSettingsPanel extends JSettingsPanel {
 
 		layout.setHorizontalGroup(
 			layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-				.addComponent(jLoadToolsBackground)
 				.addComponent(jLoadToolsOpen)
 				.addComponent(jLoadToolsStartup)
 				.addComponent(jEnterFilters)
@@ -143,7 +138,6 @@ public class GeneralSettingsPanel extends JSettingsPanel {
 		);
 		layout.setVerticalGroup(
 			layout.createSequentialGroup()
-				.addComponent(jLoadToolsBackground, Program.getButtonsHeight(), Program.getButtonsHeight(), Program.getButtonsHeight())
 				.addComponent(jLoadToolsOpen, Program.getButtonsHeight(), Program.getButtonsHeight(), Program.getButtonsHeight())
 				.addComponent(jLoadToolsStartup, Program.getButtonsHeight(), Program.getButtonsHeight(), Program.getButtonsHeight())
 				.addGap(10)
@@ -195,8 +189,6 @@ public class GeneralSettingsPanel extends JSettingsPanel {
 						|| transactionProfitPrice != Settings.get().getTransactionProfitPrice()
 						|| transactionProfitMargin != Settings.get().getTransactionProfitMargin();
 		boolean repaint = jHighlightSelectedRow.isSelected() != Settings.get().isHighlightSelectedRows();
-		boolean loadToolsBackground = jLoadToolsBackground.isSelected();
-		Settings.get().setLoadToolsBackground(jLoadToolsBackground.isSelected());
 		Settings.get().setLoadToolsStartup(jLoadToolsStartup.isSelected());
 		Settings.get().setFilterOnEnter(jEnterFilters.isSelected());
 		Settings.get().setHighlightSelectedRows(jHighlightSelectedRow.isSelected());
@@ -205,11 +197,6 @@ public class GeneralSettingsPanel extends JSettingsPanel {
 		Settings.get().setTransactionProfitPrice(transactionProfitPrice);
 		Settings.get().setTransactionProfitMargin(transactionProfitMargin);
 		Settings.get().getCopySettings().setCopyDecimalSeparator(copyDecimalSeparator);
-		if (loadToolsBackground) {
-			ToolLoader.startBackgroundToolLoading(program);
-		} else {
-			ToolLoader.stopBackgroundToolLoading();
-		}
 		if (update) {
 			return UpdateType.FULL_UPDATE;
 		} else if (repaint) {
@@ -222,7 +209,6 @@ public class GeneralSettingsPanel extends JSettingsPanel {
 	@Override
 	public void load() {
 		jLoadToolsOpen.setSelected(true);
-		jLoadToolsBackground.setSelected(Settings.get().isLoadToolsBackground());
 		jLoadToolsStartup.setSelected(Settings.get().isLoadToolsStartup());
 		jEnterFilters.setSelected(Settings.get().isFilterOnEnter());
 		jHighlightSelectedRow.setSelected(Settings.get().isHighlightSelectedRows());
