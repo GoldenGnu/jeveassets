@@ -20,34 +20,10 @@
  */
 package net.nikr.eve.jeveasset;
 
-import java.awt.AWTEvent;
-import java.awt.Component;
-import java.awt.KeyboardFocusManager;
-import java.awt.Toolkit;
-import java.awt.Window;
-import java.awt.event.AWTEventListener;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
-import java.awt.event.MouseWheelEvent;
-import java.awt.event.MouseWheelListener;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
-import javax.swing.AbstractButton;
-import javax.swing.JComboBox;
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-import net.nikr.eve.jeveasset.data.settings.Settings;
-import net.nikr.eve.jeveasset.gui.frame.StatusPanel;
-import net.nikr.eve.jeveasset.gui.frame.StatusPanel.Progress;
 import net.nikr.eve.jeveasset.gui.shared.components.JMainTab;
 import net.nikr.eve.jeveasset.gui.shared.table.EnumTableColumn;
 import net.nikr.eve.jeveasset.gui.tabs.agents.AgentsTab;
@@ -132,7 +108,7 @@ import net.nikr.eve.jeveasset.i18n.TabsTree;
 import net.nikr.eve.jeveasset.i18n.TabsValues;
 
 
-public class ToolLoader implements ActionListener, KeyListener, MouseListener, MouseWheelListener, AWTEventListener, PropertyChangeListener {
+public class ToolLoader {
 
 	public static enum ToolTab {
 		ASSETS(TabsAssets.get().assets(), AssetsTab.NAME){
@@ -491,39 +467,7 @@ public class ToolLoader implements ActionListener, KeyListener, MouseListener, M
 		}
 	}
 
-	private static final int IDLE_DELAY_MS = 10000;
-
-	private static ToolLoader loader;
-	private static double max;
 	private static Map<String, ToolTab> toolTabs;
-	private final Object SYNC_LOCK = new Object();
-	private final Program program;
-	private final Set<String> tools = new HashSet<>();
-	private boolean ok = false;
-	private Timer timer;
-	private String tool = null;
-	private Progress progress = null;
-	private Component lastFocusOwner;
-
-	private ToolLoader(Program program) {
-		this.program = program;
-		tools.addAll(getToolTitles(program));
-		tools.removeAll(Settings.get().getShowTools());
-		if (tools.isEmpty()) {
-			stopBackgroundToolLoading();
-			return;
-		}
-		timer = new Timer(IDLE_DELAY_MS, new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				ok = true;
-				openTool();
-			}
-		});
-		Toolkit.getDefaultToolkit().addAWTEventListener(this, AWTEvent.MOUSE_MOTION_EVENT_MASK);
-		KeyboardFocusManager.getCurrentKeyboardFocusManager().addPropertyChangeListener("permanentFocusOwner", this);
-		timer.start();
-	}
 
 	public static synchronized Map<String, ToolTab> getTools(Program program) {
 		if (toolTabs == null) {
@@ -593,169 +537,5 @@ public class ToolLoader implements ActionListener, KeyListener, MouseListener, M
 
 	public static HashSet<String> getToolTitles(Program program) {
 		return new HashSet<>(getTools(program).keySet());
-	}
-
-	public static synchronized void init(Program program) {
-		Set<String> tools = new HashSet<>();
-		tools.addAll(getToolTitles(program));
-		tools.removeAll(Settings.get().getShowTools());
-		max = tools.size();
-	}
-
-	public static synchronized void startBackgroundToolLoading(Program program) {
-		if (loader == null) {
-			loader = new ToolLoader(program);
-		}
-	}
-
-	public static synchronized void stopBackgroundToolLoading() {
-		if (loader != null) {
-			loader.done();
-			loader = null;
-		}
-	}
-
-	private void openTool() {
-		Window currentWindow = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow();
-		boolean window = currentWindow == null || currentWindow.equals(program.getMainWindow().getFrame());
-		if (ok && window && tool == null && !tools.isEmpty()) {
-			SwingUtilities.invokeLater(new Runnable() {
-				@Override
-				public void run() {
-					openToolInner();
-				}
-			});
-		} else {
-			synchronized (SYNC_LOCK) {
-				if (timer != null) {
-					timer.start();
-				}
-			}
-		}
-	}
-
-	private void openToolInner() {
-		synchronized (SYNC_LOCK) {
-			if (timer != null) {
-				timer.stop();
-			}
-		}
-		addProgress();
-		tool = tools.iterator().next();
-		tools.remove(tool);
-		initTool(program, tool);
-		tool = null;
-		progress.setValue((int)((max -  tools.size()) / max * 100.0));
-		SwingUtilities.invokeLater(new Runnable() {
-			@Override
-			public void run() {
-				openTool();
-			}
-		});
-		if (tools.isEmpty()) {
-			stopBackgroundToolLoading();
-			removeProgress();
-		}
-	}
-
-	private void addProgress() {
-		if (progress == null) {
-			progress = program.getStatusPanel().addProgress(StatusPanel.UpdateType.TOOLS, new StatusPanel.ProgressControl() {
-				@Override
-				public boolean isAuto() {
-					return true;
-				}
-				@Override
-				public void show() { }
-
-				@Override
-				public void cancel() { }
-
-				@Override
-				public void setPause(boolean pause) { }
-			});
-			progress.setVisible(true);
-		}
-	}
-
-	private void removeProgress() {
-		program.getStatusPanel().removeProgress(progress);
-		progress = null;
-	}
-
-	private void done() {
-		removeProgress();
-		KeyboardFocusManager.getCurrentKeyboardFocusManager().removePropertyChangeListener("permanentFocusOwner", this);
-		Toolkit.getDefaultToolkit().removeAWTEventListener(this);
-		removeListeners();
-		synchronized (SYNC_LOCK) {
-			timer.stop();
-			timer = null;
-		}
-	}
-
-	private void updateListeners() {
-		Component currentFocusOwner = program.getMainWindow().getFrame().getFocusOwner();
-		if (lastFocusOwner != null && (currentFocusOwner == null || !lastFocusOwner.equals(currentFocusOwner))) {
-			removeListeners();
-		}
-		if (currentFocusOwner != null && !tools.isEmpty()) {
-			addListeners();
-		}
-	}
-
-	private void removeListeners() {
-		if (lastFocusOwner != null) {
-			lastFocusOwner.removeKeyListener(this);
-			lastFocusOwner.removeMouseListener(this);
-		}
-		if (lastFocusOwner instanceof JComboBox) {
-			((JComboBox)lastFocusOwner).removeActionListener(this);
-		}
-		if (lastFocusOwner instanceof AbstractButton) {
-			((AbstractButton)lastFocusOwner).removeActionListener(this);
-		}
-	}
-
-	private void addListeners() {
-		Component currentFocusOwner = program.getMainWindow().getFrame().getFocusOwner();
-		lastFocusOwner = currentFocusOwner;
-		lastFocusOwner.addMouseListener(this);
-		lastFocusOwner.addKeyListener(this);
-		if (lastFocusOwner instanceof JComboBox) {
-			((JComboBox)lastFocusOwner).addActionListener(this);
-		}
-		if (lastFocusOwner instanceof AbstractButton) {
-			((AbstractButton)lastFocusOwner).addActionListener(this);
-		}
-	}
-
-	private void restart() {
-		synchronized (SYNC_LOCK) {
-			if (timer != null) {
-				timer.stop();
-				timer.start();
-			}
-		}
-		removeProgress();
-		ok = false;
-	}
-
-	@Override
-	public void eventDispatched(AWTEvent event) { restart(); }
-	@Override public void mouseWheelMoved(MouseWheelEvent e) { restart(); }
-	@Override public void mouseClicked(MouseEvent e) { restart(); }
-	@Override public void mousePressed(MouseEvent e) { restart(); }
-	@Override public void mouseReleased(MouseEvent e) { restart(); }
-	@Override public void mouseEntered(MouseEvent e) { }
-	@Override public void mouseExited(MouseEvent e) { }
-	@Override public void actionPerformed(final ActionEvent e) { restart(); }
-	@Override public void keyTyped(KeyEvent e) { restart(); }
-	@Override public void keyPressed(KeyEvent e) { restart(); }
-	@Override public void keyReleased(KeyEvent e) { restart(); }
-
-	@Override
-	public void propertyChange(PropertyChangeEvent evt) {
-		updateListeners();
 	}
 }

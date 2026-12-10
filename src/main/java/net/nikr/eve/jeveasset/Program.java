@@ -287,11 +287,6 @@ public class Program implements ActionListener {
 		SplashUpdater.hide();
 		//Start timer
 		timerTicked();
-		//Background tool loader
-		ToolLoader.init(this);
-		if (Settings.get().isLoadToolsBackground()) {
-			ToolLoader.startBackgroundToolLoading(this);
-		}
 		if (Settings.get().isSave()) {
 			for (Save save : Settings.get().getSave()){
 				switch (save) {
