@@ -797,16 +797,6 @@ public abstract class FakeSettings extends Settings {
 	}
 
 	@Override
-	public void setLoadToolsBackground(boolean loadToolsBackground) {
-		throw new UnsupportedOperationException("not implemented");
-	}
-
-	@Override
-	public boolean isLoadToolsBackground() {
-		throw new UnsupportedOperationException("not implemented");
-	}
-
-	@Override
 	public boolean isColumnValueCache() {
 		throw new UnsupportedOperationException("not implemented");
 	}
