@@ -127,7 +127,7 @@ public class LibraryManager {
 			//MP3
 			files.add("jlayer-1.0.2.jar");
 			//Eve-ESI
-			files.add("eve-esi-7.1.0.jar");
+			files.add("eve-esi-7.1.1.jar");
 			files.add("logging-interceptor-5.1.0.jar");
 			files.add("okio-jvm-3.15.0.jar");
 			files.add("kotlin-stdlib-2.2.0.jar");
