@@ -16,6 +16,20 @@
                   #### #  # #  # #  # #### #### #### #### ####
 
 ________________________________________________________________________________
+_8.2.4__________________________________________________________________________
+
+Bug Fixes:
+-Could not add accounts (fixed via eve-esi)
+-Skills overview plans didn't have the correct percent for skills above rank 1
+
+Changed:
+-Group shopping list only ask to include hidden stockpiles if it has some
+-Removed option to load tools in the background
+
+Code:
+-Updated eve-esi to version 7.1.1 (2026-08-18)
+
+________________________________________________________________________________
 _8.2.3__________________________________________________________________________
 
 Bug Fixes:
